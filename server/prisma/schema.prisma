@@ -1,0 +1,154 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model users {
+  id                     String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  full_legal_name        String                   @db.VarChar(255)
+  email_address          String                   @unique @db.VarChar(255)
+  mobile_number          String                   @unique @db.VarChar(50)
+  neighborhood_sector    String                   @db.VarChar(255)
+  password_hash          String                   @db.VarChar(255)
+  created_at             DateTime?                @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime?                @default(now()) @db.Timestamptz(6)
+  role                   UserRole                 @default(RESIDENT)
+  announcements          announcement[]
+  communityevents        communityevents[]
+  emergency_alrets       emergency_alrets[]
+  evacuation_centers     evacuation_centers[]
+  event_registrations    event_registrations[]
+  report_community_issue report_community_issue[]
+  system_settings        system_settings[]
+}
+
+model announcement {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  announcement_title String    @db.VarChar(255)
+  category           String    @db.VarChar(255)
+  advisory_priority  String    @db.VarChar(255)
+  executive_summary  String    @db.VarChar(255)
+  full_article       String
+  cover_banner_url   String?
+  status             String    @default("Published") @db.VarChar(50)
+  user_id            String    @db.Uuid
+  created_at         DateTime? @default(now()) @db.Timestamptz(6)
+  update_at          DateTime? @default(now()) @db.Timestamptz(6)
+  user               users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model communityevents {
+  id                         String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventtitle                 String                @db.VarChar(255)
+  community_event_date       DateTime              @db.Date
+  community_event_time       DateTime              @db.Time(6)
+  location_or_venue          String                @db.VarChar(255)
+  category                   String                @db.VarChar(50)
+  organizer                  String                @db.VarChar(50)
+  description                String                @db.VarChar(255)
+  community_event_banner_url String?
+  user_id                    String                @db.Uuid
+  created_at                 DateTime?             @default(now()) @db.Timestamptz(6)
+  update_at                  DateTime?             @default(now()) @db.Timestamptz(6)
+  user                       users                 @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  event_registrations        event_registrations[]
+}
+
+model event_registrations {
+  id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id         String          @db.Uuid
+  event_id        String          @db.Uuid
+  created_at      DateTime?       @default(now()) @db.Timestamptz(6)
+  communityevents communityevents @relation(fields: [event_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_event")
+  users           users           @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_user")
+
+  @@unique([user_id, event_id], map: "unique_user_event")
+}
+
+model report_community_issue {
+  id                     String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  issue_category         String       @db.VarChar(50)
+  report_title           String       @db.VarChar(255)
+  land_mark              String       @db.VarChar(255)
+  status                 issue_status @default(New)
+  detailed_description   String       @db.VarChar(255)
+  report_issue_image_url String?
+  user_id                String       @db.Uuid
+  created_at             DateTime?    @default(now()) @db.Timestamptz(6)
+  update_at              DateTime?    @default(now()) @db.Timestamptz(6)
+  reference_code         String       @unique
+  assigned_unit          String?      @db.VarChar(255)
+  progress_notes         String?      @db.VarChar(255)
+  resolution_image_url   String?
+  users                  users        @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_report_user")
+}
+
+model evacuation_centers {
+  id                       String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                  String             @db.Uuid
+  evacution_ceneter_name   String             @db.VarChar(255)
+  barngay                  String             @db.VarChar(255)
+  center_type              String             @db.VarChar(255)
+  complete_address         String             @db.VarChar(255)
+  latitude                 Decimal            @db.Decimal(10, 8)
+  longitude                Decimal            @db.Decimal(11, 8)
+  maxinum_capacity         String             @db.VarChar(255)
+  current_occupancy        String             @db.VarChar(255)
+  operation_status         String             @default("Available") @db.VarChar(50)
+  contact_person           String             @db.VarChar(255)
+  emergency_contact_number String             @db.VarChar(255)
+  created_at               DateTime?          @default(now()) @db.Timestamptz(6)
+  update_at                DateTime?          @default(now()) @db.Timestamptz(6)
+  emergency_alrets         emergency_alrets[]
+  users                    users              @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_evacution_user")
+}
+
+model emergency_alrets {
+  id                            String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                       String              @db.Uuid
+  emergency_alret_title         String              @db.VarChar(255)
+  emergency_type                String              @db.VarChar(255)
+  severity_level                String              @db.VarChar(255)
+  affected_areas                String              @db.VarChar(255)
+  recommended_evacaution_center String              @db.VarChar(255)
+  emergency_description         String              @db.VarChar(255)
+  status                        String              @default("Active") @db.VarChar(255)
+  created_at                    DateTime?           @default(now()) @db.Timestamptz(6)
+  update_at                     DateTime?           @default(now()) @db.Timestamptz(6)
+  evacuation_center_id          String?             @db.Uuid
+  users                         users               @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_emergency_alerts_user")
+  evacuation_centers            evacuation_centers? @relation(fields: [evacuation_center_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_emergency_alrets_evacuation_center")
+}
+
+model system_settings {
+  id                              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                         String    @db.Uuid
+  community_jurisdiction_name     String    @db.VarChar(255)
+  official_municipal_email        String    @db.VarChar(255)
+  physical_command_center_address String    @db.VarChar(255)
+  disaster_office_phone           String    @db.VarChar(255)
+  bureau_of_fire_protection_phone String    @db.VarChar(255)
+  ambulance_trauma_ems_phone      String    @db.VarChar(255)
+  police_precinct_desk_phone      String    @db.VarChar(255)
+  created_at                      DateTime? @default(now()) @db.Timestamptz(6)
+  updated_at                      DateTime? @default(now()) @db.Timestamptz(6)
+  users                           users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_system_settings")
+}
+
+enum UserRole {
+  RESIDENT
+  ADMIN
+  OFFICIAL
+}
+
+enum issue_status {
+  New
+  Pending
+  In_Progress @map("In Progress")
+  Resolved
+  Rejected
+}
