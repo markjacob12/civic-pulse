@@ -24,8 +24,6 @@ const SystemSettings = () => {
       policePrecinctDeskPhone: "",
     });
 
-  const [userId, setUserId] = useState<string>("");
-
   const [successfullyMessage, setSuccessfullyMessage] = useState(false);
   const [unsuccessfulMessage, setUnsuccessfulMessage] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -83,25 +81,22 @@ const SystemSettings = () => {
           : respond;
 
         if (isMounted && user) {
-          if (user.id) {
-            setUserId(String(user.id));
-          }
+          setSystemSettingsForm({
+            communityJurisdictionName: user.community_jurisdiction_name,
+            officialMunicipalEmail: user.official_municipal_email,
+            physicalCommandCenterAddress: user.physical_command_center_address,
+            disasterOfficePhone: user.disaster_office_phone,
+            bureauofFireProtection: user.bureau_of_fire_protection_phone,
+            ambulanceAndTraumaEMSPhone: user.ambulance_trauma_ems_phone,
+            policePrecinctDeskPhone: user.police_precinct_desk_phone,
+          });
         }
-
-        setSystemSettingsForm({
-          communityJurisdictionName: user.community_jurisdiction_name,
-          officialMunicipalEmail: user.official_municipal_email,
-          physicalCommandCenterAddress: user.physical_command_center_address,
-          disasterOfficePhone: user.disaster_office_phone,
-          bureauofFireProtection: user.bureau_of_fire_protection_phone,
-          ambulanceAndTraumaEMSPhone: user.ambulance_trauma_ems_phone,
-          policePrecinctDeskPhone: user.police_precinct_desk_phone,
-        });
       } catch (error) {
         console.error("Failed to fetch system settings data");
         throw error;
       }
     };
+
     fetchSystemSettingsData();
     return () => {
       isMounted = false;
