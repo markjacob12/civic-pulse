@@ -156,7 +156,7 @@ const RescueDispatchHotline = ({ onClose }: RescueDispatchHotlineProps) => {
 
         <div className="px-6 py-4 bg-slate-50/80 border-t border-slate-200/80 flex items-center justify-between gap-4 shrink-0">
           <span className="text-xs text-slate-500 font-medium">
-            Barangay San Lorenzo Command Center
+            Community Command Center
           </span>
         </div>
       </div>
