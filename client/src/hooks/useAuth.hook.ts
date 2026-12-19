@@ -82,7 +82,7 @@ export const useAuthActions = () => {
 
   const updateProfiles = async (userId: string, data: UpdateProfileType) => {
     try {
-      // Palitan ito ng actual API/service call mo (hal. api.put(...) o profileService.update(...))
+     
       const response = await updateProfile(userId, data);
       return response.data;
     } catch (error) {
